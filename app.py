@@ -16,19 +16,32 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-HERE = Path(__file__).parent
-REAL = (HERE / "data" / "retention_list_may2016.parquet").exists()
-DATA = HERE / "data" if REAL else HERE / "demo_data"
+HERE = Path(__file__).resolve().parent
+
+
+def find(name):
+    """Find a data file whether the repo keeps its folders (app/demo_data/...) or was uploaded flat."""
+    for folder in (HERE / "data", HERE / "demo_data", HERE, HERE / "app" / "data", HERE / "app" / "demo_data", HERE.parent / "demo_data"):
+        if (folder / name).exists():
+            return folder / name
+    hits = sorted(HERE.rglob(name)) or sorted(HERE.parent.rglob(name))
+    if hits:
+        return hits[0]
+    st.error(f"Data file **{name}** was not found in the repository. Upload it next to app.py or into a demo_data folder.")
+    st.stop()
+
+
+REAL = any(p.exists() for p in (HERE / "data" / "retention_list_may2016.parquet", HERE / "app" / "data" / "retention_list_may2016.parquet"))
 LIST_FILE = "retention_list_may2016.parquet" if REAL else "retention_list_demo.parquet"
 st.set_page_config(page_title="Retention desk | Santander churn model", layout="wide")
 
 
 @st.cache_data
 def load():
-    lst = pd.read_parquet(DATA / LIST_FILE)
+    lst = pd.read_parquet(find(LIST_FILE))
     lst["customer_id"] = lst.customer_id.astype(str)
-    gains = pd.read_parquet(DATA / "gains_and_value_curve.parquet")
-    summary = json.loads((DATA / "model_summary.json").read_text())
+    gains = pd.read_parquet(find("gains_and_value_curve.parquet"))
+    summary = json.loads(find("model_summary.json").read_text())
     return lst, gains, summary
 
 
