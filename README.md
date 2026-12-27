@@ -6,7 +6,7 @@
 >
 > **Business value:** Contacting only the riskiest ≈5% (about 32,000 customers a month) is worth about **€174k a month** under stated assumptions. Contacting everyone loses money.
 
-**Live app:** _add your Streamlit link here_ · **Summary:** [executive_summary.pdf](executive_summary.pdf)
+
 
 **Which bank customers will leave in the next 3 months, why, and how many should the retention team contact?**
 
